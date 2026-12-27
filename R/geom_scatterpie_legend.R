@@ -35,9 +35,31 @@ geom_scatterpie_legend <- function(radius, x, y, n=5, breaks = NULL, labeller, l
         stop('The n argument requires larger than 1.')
     }
 
-    if (is.null(breaks)){
-        radius <- scales::breaks_extended(n = n)(radius)
-    }else{
+    if (is.null(breaks)) {
+        rad_pos <- radius[is.finite(radius) & radius > 0]
+        if (length(rad_pos) == 0L) {
+            stop("`radius` must contain at least one positive finite value.", call. = FALSE)
+        }
+        r_rng <- range(rad_pos)
+        if (r_rng[1L] == r_rng[2L]) {
+            radius <- r_rng[1L]
+        } else {
+            brk <- if (requireNamespace("scales", quietly = TRUE)) {
+                scales::breaks_extended(n = n)(rad_pos)
+            } else {
+                pretty(rad_pos, n = n)
+            }
+            brk <- brk[is.finite(brk) & brk > 0]
+            if (length(brk) < 2L || brk[1L] > r_rng[1L] * 1.5) {
+                min_b <- round_digit(r_rng[1L])
+                if (!is.finite(min_b) || min_b <= 0) {
+                    min_b <- signif(r_rng[1L], 2L)
+                }
+                brk <- sort(unique(c(min_b, brk)))
+            }
+            radius <- brk
+        }
+    } else {
         radius <- breaks
     }
 

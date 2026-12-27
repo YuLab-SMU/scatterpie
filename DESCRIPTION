@@ -28,7 +28,8 @@ Suggests:
     prettydoc,
     maps,
     scales,
-    cli
+    cli,
+    testthat
 VignetteBuilder: knitr
 License: Artistic-2.0
 Encoding: UTF-8
