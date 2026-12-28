@@ -71,7 +71,15 @@ geom_scatterpie_legend <- function(radius, x, y, n=5, breaks = NULL, labeller, l
         label <- TRUE
     }
 
-    dd <- data.frame(r=radius, start=0, end=2*pi, x=x, y=y + radius - max(radius), maxr=max(radius))
+    dd <- data.frame(
+        r = radius,
+        start = 0,
+        end = 2 * pi,
+        x = x,
+        y = y + radius - max(radius),
+        maxr = max(radius),
+        .id = seq_along(radius)
+    )
 
     if(label) {
         dd$label <- labeller(dd$r)
@@ -89,7 +97,13 @@ geom_scatterpie_legend <- function(radius, x, y, n=5, breaks = NULL, labeller, l
     }
 
     list(
-        geom_arc_bar(aes(x0=!!sym("x"), y0=!!sym("y"), r0=!!sym("r"), r=!!sym("r"), start=!!sym("start"), end=!!sym("end")), data=dd, inherit.aes=FALSE),
+        .build_pie_layer(
+            data = dd,
+            mapping = aes(x0 = !!sym("x"), y0 = !!sym("y"), r0 = 0, r = !!sym("r"),
+                          start = !!sym("start"), end = !!sym("end"), group = !!sym(".id")),
+            fill = NA,
+            show.legend = FALSE
+        ),
         geom_segment(aes(x=.data[["x"]], xend=sign(.data[["x"]], .data[["maxr"]]*1.5), y=.data[["y"]]+.data[["r"]], yend=.data[["y"]]+.data[["r"]]), data=dd, inherit.aes=FALSE),
         geom_text(aes(x=sign(.data[["x"]], .data[["maxr"]]*1.6), y=.data[["y"]]+.data[["r"]], label=.data[["label"]]), data=dd, hjust=hjust, inherit.aes=FALSE, ... = ...)
     )
